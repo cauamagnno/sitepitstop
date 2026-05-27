@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pit Stop Hub — Estrutura. Tecnologia. Crescimento.</title>
+<meta name="description" content="Um único lugar para estruturar, automatizar, vender e escalar sua empresa."/>
+<link rel="icon" href="logofundopreto.png" type="image/png"/>
+
+<!-- Tailwind + Fonts (from templates) -->
+<script src="glass-effect2/assets/resource_3fa48481346f.js"></script>
+<link href="glass-effect2/assets/css2_ac990486f183.css" rel="stylesheet"/>
+
+<style>
+/* ── THEME ─────────────────────────────────────────────────── */
+:root {
+  --bg:       #050a10;
+  --bg2:      #080e18;
+  --bg3:      #0c1420;
+  --orange:   #F5A623;
+  --orange-l: #FFB84D;
+  --orange-d: #E8920D;
+  --glass-bg: rgba(255,255,255,0.04);
+  --glass-bd: rgba(255,255,255,0.09);
+  --bd-o:     rgba(245,166,35,0.28);
+  --text:     #E8E8F0;
+  --muted:    #8888A8;
+  --dim:      #44445A;
+}
+
+/* ── BASE ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { overflow-x: hidden; }
+body {
+  font-family: 'Open Sans', 'Montserrat', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+h1,h2,h3,h4,h5,h6,.font-heading {
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* ── SCROLLBAR ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(245,166,35,.25); border-radius: 2px; }
+
+/* ── PRELOADER ─────────────────────────────────────────────── */
+#preloader {
+  position: fixed; inset: 0; background: #030508;
+  z-index: 10000; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: 24px;
+  transition: transform 1s cubic-bezier(0.86,0,0.07,1);
+}
+#preloader.loaded { transform: translateY(-100%); }
+.loader-logo { height: 56px; animation: prelogoPulse 1.5s ease-in-out infinite; }
+@keyframes prelogoPulse {
+  0%,100% { opacity:.4; transform: scale(.96); }
+  50%      { opacity:1;  transform: scale(1); }
+}
+.loader-bar { width: 180px; height: 1px; background: rgba(245,166,35,.12); position: relative; overflow: hidden; }
+.loader-progress { position: absolute; left:0; top:0; height:100%; background: linear-gradient(90deg,var(--orange-d),var(--orange-l)); width:0%; transition: width .4s ease; }
+.loader-text { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: rgba(245,166,35,.5); font-family: 'Montserrat', sans-serif; }
+
+/* ── CURSOR ────────────────────────────────────────────────── */
+#cursor-ring {
+  position: fixed; top:0; left:0; pointer-events: none; z-index: 9999;
+  width: 28px; height: 28px;
+  border: 1.5px solid rgba(245,166,35,.8);
+  border-radius: 50%;
+  transform: translate(-50%,-50%) scale(1);
+  box-shadow: 0 0 0 2px rgba(200,120,0,.1), 0 0 28px rgba(245,166,35,.2);
+  transition: width .2s, height .2s, border-color .2s, box-shadow .2s, transform .06s, opacity .2s;
+  backdrop-filter: blur(1px);
+}
+#cursor-dot {
+  position: fixed; top:0; left:0; pointer-events: none; z-index: 9999;
+  width: 6px; height: 6px;
+  background: rgba(245,166,35,.95);
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  transition: transform .06s;
+  box-shadow: 0 0 10px rgba(245,166,35,.6);
+}
+
+/* ── NOISE ─────────────────────────────────────────────────── */
+.noise-overlay {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events: none; z-index: 50; opacity:.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* ── LIQUID BLOBS ──────────────────────────────────────────── */
+.liquid-blob {
+  position: fixed; border-radius: 50%;
+  filter: blur(90px); pointer-events: none; z-index: 0;
+  animation: blobFloat 12s infinite alternate cubic-bezier(.4,0,.2,1);
+}
+@keyframes blobFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  100% { transform: translate(40px,60px) scale(1.12); }
+}
+
+/* ── GRID BG ───────────────────────────────────────────────── */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(245,166,35,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,166,35,.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* ── GLASS PANEL ───────────────────────────────────────────── */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-top: 1px solid rgba(255,255,255,.13);
+  border-left: 1px solid rgba(255,255,255,.07);
+  border-right: 1px solid rgba(255,255,255,.07);
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  box-shadow: 0 8px 32px rgba(0,0,0,.35);
+  position: relative; overflow: hidden;
+  transition: all .5s cubic-bezier(.4,0,.2,1);
+}
+.glass-panel::before {
+  content: ''; position: absolute;
+  top:0; left:-100%; width:100%; height:100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.04), transparent);
+  transition: .5s; pointer-events: none; z-index: 20;
+}
+.glass-panel:hover { background: rgba(255,255,255,.065); border-color: rgba(255,255,255,.2); }
+.glass-panel:hover::before { left: 100%; transition: .7s ease-in-out; }
+
+/* ── GLOW CARD (3D) ────────────────────────────────────────── */
+.glow-card {
+  box-shadow: 0 8px 32px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.05);
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+  transform-style: preserve-3d;
+}
+.glow-card:hover {
+  transform: translateY(-6px) rotateX(1.5deg) rotateY(-1.5deg);
+  box-shadow: 0 28px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.09), 0 0 60px rgba(245,166,35,.12);
+}
+
+/* ── GLOW BORDER ───────────────────────────────────────────── */
+.glow-border {
+  position: relative;
+  border: 1px solid var(--bd-o) !important;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+}
+.glow-border::before {
+  content:''; position:absolute; inset:0; padding:1px;
+  background: linear-gradient(135deg, rgba(245,166,35,.5), rgba(255,184,77,.25), rgba(245,166,35,.5));
+  border-radius: inherit;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: xor; -webkit-mask-composite: xor;
+  opacity:0; transition: opacity .3s;
+}
+.glow-border:hover { box-shadow: 0 0 22px rgba(245,166,35,.18); transform: translateY(-1px); }
+.glow-border:hover::before { opacity:1; }
+
+/* ── BUTTON ────────────────────────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, var(--orange-l), var(--orange), var(--orange-d));
+  color: #000; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; border-radius: 12px; border: none;
+  font-size: 14px; font-family: 'Montserrat', sans-serif;
+  cursor: none; text-decoration: none;
+  position: relative; overflow: hidden;
+  box-shadow: 0 6px 28px rgba(245,166,35,.3), 0 2px 8px rgba(245,166,35,.15);
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+}
+.btn-primary::before {
+  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  transition: left .5s;
+}
+.btn-primary:hover::before { left:100%; }
+.btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 44px rgba(245,166,35,.4); }
+
+.btn-ghost {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-bd);
+  color: var(--text);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 26px; border-radius: 12px;
+  font-size: 14px; font-weight: 600; font-family: 'Montserrat', sans-serif;
+  cursor: none; text-decoration: none;
+  backdrop-filter: blur(10px);
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+}
+.btn-ghost:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,166,35,.1); }
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--orange);
+  color: var(--orange);
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 26px; border-radius: 12px;
+  font-size: 14px; font-weight: 600; font-family: 'Montserrat', sans-serif;
+  cursor: none; text-decoration: none;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+}
+.btn-outline:hover { background: rgba(245,166,35,.1); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,166,35,.15); }
+
+/* ── REVEAL ────────────────────────────────────────────────── */
+.reveal { opacity:0; transform: translateY(32px); transition: all .9s cubic-bezier(.5,0,0,1); }
+.reveal.active { opacity:1; transform: translateY(0); }
+.reveal-left  { opacity:0; transform: translateX(-32px); transition: all .9s cubic-bezier(.5,0,0,1); }
+.reveal-right { opacity:0; transform: translateX(32px);  transition: all .9s cubic-bezier(.5,0,0,1); }
+.reveal-left.active, .reveal-right.active { opacity:1; transform: translate(0); }
+
+/* ── FLOAT ANIM ────────────────────────────────────────────── */
+.animate-float { animation: floatY 6s ease-in-out infinite; }
+@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* ── AMBIENT ───────────────────────────────────────────────── */
+.ambient-light {
+  position: fixed; border-radius: 50%; filter: blur(60px);
+  pointer-events: none; z-index: 0;
+}
+@keyframes ambMove  { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(80px,-50px) scale(1.1);} }
+@keyframes ambMove2 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-60px,70px) scale(.9);} }
+
+/* ── MARQUEE ───────────────────────────────────────────────── */
+.marquee-container { mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); overflow: hidden; }
+.marquee-content   { display: flex; animation: marqScroll 24s linear infinite; }
+@keyframes marqScroll { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+
+/* ── SPLIT TEXT ────────────────────────────────────────────── */
+.split-line { overflow: hidden; display: block; }
+.split-line span {
+  display: block; transform: translateY(110%); opacity: 0;
+  transition: transform 1.2s cubic-bezier(.16,1,.3,1), opacity 1.2s ease;
+}
+.hero-revealed .split-line span { transform: translateY(0); opacity:1; }
+
+/* ── TAG ───────────────────────────────────────────────────── */
+.tag-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 100px;
+  border: 1px solid var(--bd-o);
+  background: rgba(245,166,35,.07);
+  font-size: 11px; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--orange);
+  font-family: 'Montserrat', sans-serif;
+}
+.tag-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: tagPulse 2s infinite; }
+@keyframes tagPulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(.7);} }
+
+/* ── GRADIENT TEXT ─────────────────────────────────────────── */
+.grad-text {
+  background: linear-gradient(135deg, var(--orange-l) 0%, var(--orange) 50%, var(--orange-d) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* ── GLOW LINE ─────────────────────────────────────────────── */
+.glow-line { width: 80px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--orange), var(--orange-l)); }
+
+/* ── SECTION DIVIDER ───────────────────────────────────────── */
+.sec-divider { width:100%; height:1px; background: linear-gradient(90deg, transparent, rgba(245,166,35,.15), transparent); }
+
+/* ── STEP ITEM ─────────────────────────────────────────────── */
+.step-item { display:flex; gap:20px; padding:24px 0; border-bottom: 1px solid rgba(255,255,255,.06); transition: all .4s; }
+.step-item:last-child { border:none; }
+.step-num {
+  width:44px; height:44px; border-radius:12px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family: 'Montserrat', sans-serif; font-size:14px; font-weight:700;
+  border: 1px solid rgba(255,255,255,.08); color: var(--muted);
+  transition: all .4s;
+}
+.step-item:hover .step-num { color: var(--orange); border-color: var(--orange); background: rgba(245,166,35,.08); }
+.step-item:hover .step-title { color: var(--orange-l); }
+.step-title { font-size:17px; font-weight:600; font-family:'Montserrat',sans-serif; margin-bottom:4px; transition: color .3s; }
+.step-desc  { font-size:13px; color: var(--muted); line-height:1.65; }
+
+/* ── PLAN CARD ─────────────────────────────────────────────── */
+.plan-card { border-radius: 20px; position: relative; transition: all .4s cubic-bezier(.4,0,.2,1); }
+.plan-card:hover { transform: translateY(-8px); }
+.plan-card.featured { transform: scale(1.04); }
+.plan-card.featured:hover { transform: scale(1.04) translateY(-8px); }
+.plan-inner {
+  padding: 32px 26px; border-radius: 20px; height:100%;
+  background: var(--bg2);
+  border: 1px solid rgba(255,255,255,.07);
+  position: relative; overflow: hidden;
+  transition: border-color .4s;
+}
+.plan-inner::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: rgba(255,255,255,.06); transition: background .4s;
+}
+.plan-card:hover .plan-inner { border-color: rgba(245,166,35,.3); }
+.plan-card:hover .plan-inner::after { background: linear-gradient(90deg, transparent, var(--orange), transparent); }
+.plan-card.featured .plan-inner {
+  border-color: rgba(245,166,35,.3);
+  background: linear-gradient(155deg, rgba(245,166,35,.07) 0%, var(--bg2) 50%);
+  box-shadow: 0 0 0 1px rgba(245,166,35,.2), 0 32px 80px rgba(245,166,35,.1);
+}
+.plan-card.featured .plan-inner::after { background: linear-gradient(90deg, transparent, var(--orange), transparent); }
+.plan-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 14px; border-radius: 100px; margin-bottom: 20px;
+  font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+  font-family: 'Montserrat', sans-serif;
+  background: rgba(245,166,35,.12); color: var(--orange); border: 1px solid rgba(245,166,35,.22);
+}
+.plan-badge.hot { background: var(--orange); color: #000; border-color: var(--orange); box-shadow: 0 4px 20px rgba(245,166,35,.4); }
+.plan-features li { display:flex; align-items:flex-start; gap:10px; font-size:13px; color:var(--muted); padding:7px 0; border-bottom:1px solid rgba(255,255,255,.04); list-style:none; }
+.plan-features li:last-child { border:none; }
+.plan-features li::before { content:'✓'; color:var(--orange); font-weight:700; flex-shrink:0; margin-top:1px; }
+
+/* ── RESULT CARD ───────────────────────────────────────────── */
+.result-card {
+  padding: 32px 24px; border-radius: 18px; text-align: center;
+  background: var(--bg2); border: 1px solid rgba(255,255,255,.07);
+  position: relative; overflow: hidden;
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+}
+.result-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  transform: scaleX(0); transition: transform .4s;
+}
+.result-card:hover { transform: translateY(-5px); border-color: rgba(245,166,35,.18); }
+.result-card:hover::after { transform: scaleX(1); }
+
+/* ── TEAM CARD ─────────────────────────────────────────────── */
+.team-card {
+  padding: 36px 26px; border-radius: 20px; text-align: center;
+  background: var(--bg2); border: 1px solid rgba(255,255,255,.07);
+  position: relative; overflow: hidden;
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+}
+.team-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  opacity:0; transition: opacity .4s;
+}
+.team-card:hover { transform: translateY(-6px); border-color: rgba(245,166,35,.2); box-shadow: 0 24px 60px rgba(0,0,0,.3), 0 0 40px rgba(245,166,35,.06); }
+.team-card:hover::before { opacity:1; }
+.team-avatar {
+  width:76px; height:76px; border-radius:50%; margin:0 auto 18px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; font-weight:700; font-family:'Montserrat',sans-serif;
+  background: linear-gradient(135deg, rgba(245,166,35,.14), rgba(245,166,35,.04));
+  border: 2px solid var(--bd-o); color: var(--orange);
+}
+
+/* ── ECO MARQUEE ───────────────────────────────────────────── */
+.eco-item {
+  padding: 18px 32px; border-radius: 12px; white-space: nowrap; flex-shrink: 0;
+  background: var(--glass-bg); border: 1px solid var(--glass-bd);
+  font-size: 14px; font-weight: 600; color: var(--muted);
+  transition: all .3s;
+}
+.eco-item:hover { border-color: var(--bd-o); color: var(--orange-l); background: rgba(245,166,35,.05); }
+
+/* ── NAV ───────────────────────────────────────────────────── */
+#nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 0; transition: all .4s; }
+#nav.scrolled { padding:12px 0; background: rgba(5,10,16,.88); backdrop-filter: blur(24px) saturate(1.8); border-bottom: 1px solid rgba(255,255,255,.06); }
+.nav-inner { display:flex; align-items:center; justify-content:space-between; max-width:1220px; margin:0 auto; padding:0 24px; }
+.nav-links { display:flex; gap:4px; list-style:none; }
+.nav-links a { color:var(--muted); text-decoration:none; font-size:13px; font-weight:600; padding:8px 16px; border-radius:8px; transition:all .25s; letter-spacing:.02em; cursor:none; }
+.nav-links a:hover { color:var(--text); background:var(--glass-bg); }
+.nav-btns { display:flex; gap:10px; align-items:center; }
+.burger { display:none; flex-direction:column; gap:5px; cursor:none; }
+.burger span { width:22px; height:2px; background:var(--text); border-radius:2px; transition:all .3s; }
+
+/* ── MOBILE MENU ───────────────────────────────────────────── */
+#mobile-menu {
+  display:none; position:fixed; inset:0; z-index:999;
+  background: rgba(5,10,16,.97); backdrop-filter:blur(28px);
+  flex-direction:column; align-items:center; justify-content:center; gap:32px;
+}
+#mobile-menu.open { display:flex; }
+#mobile-menu a { font-size:22px; font-weight:700; color:var(--text); text-decoration:none; font-family:'Montserrat',sans-serif; transition:color .3s; cursor:none; }
+#mobile-menu a:hover { color:var(--orange); }
+#menu-close { position:absolute; top:24px; right:24px; width:44px; height:44px; border-radius:12px; background:var(--glass-bg); border:1px solid var(--glass-bd); color:var(--text); font-size:20px; display:flex; align-items:center; justify-content:center; cursor:none; }
+
+/* ── SECTION ───────────────────────────────────────────────── */
+.section    { padding: 120px 0; position: relative; }
+.section-sm { padding: 80px 0; position: relative; }
+.container  { max-width: 1220px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+/* ── HERO ──────────────────────────────────────────────────── */
+#hero { min-height: 100vh; display:flex; align-items:center; padding-top:100px; position:relative; overflow:hidden; }
+#hero .grid-bg { position:absolute; inset:0; mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%); }
+
+/* ── SERVICE CARD ──────────────────────────────────────────── */
+.svc-card {
+  padding: 34px 26px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.07);
+  background: linear-gradient(135deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,.01) 100%);
+  position: relative; overflow: hidden;
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+}
+.svc-card::before {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(135deg, rgba(245,166,35,.07) 0%, transparent 60%);
+  opacity:0; transition: opacity .4s;
+}
+.svc-card:hover { transform: translateY(-6px); border-color: rgba(245,166,35,.28); box-shadow: 0 24px 60px rgba(0,0,0,.4), 0 0 40px rgba(245,166,35,.06); }
+.svc-card:hover::before { opacity:1; }
+.svc-icon {
+  width:50px; height:50px; border-radius:14px; margin-bottom:18px;
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+  background: rgba(245,166,35,.08); border: 1px solid rgba(245,166,35,.18);
+  transition: all .4s;
+}
+.svc-card:hover .svc-icon { background: rgba(245,166,35,.16); transform: scale(1.05); }
+
+/* ── TECH NODE ─────────────────────────────────────────────── */
+.tech-node {
+  padding: 18px 16px; border-radius: 12px;
+  background: var(--bg3); border: 1px solid rgba(255,255,255,.07);
+  transition: all .4s;
+}
+.tech-node:hover { border-color: var(--bd-o); background: rgba(245,166,35,.04); }
+
+/* ── DIAG BAR ──────────────────────────────────────────────── */
+.diag-bar-wrap { flex:1; height:7px; background: var(--bg3); border-radius:4px; overflow:hidden; }
+.diag-bar { height:100%; border-radius:4px; background: linear-gradient(90deg, var(--orange), var(--orange-l)); animation: barGrow 2.2s cubic-bezier(.23,1,.32,1) forwards; }
+@keyframes barGrow { from { width:0; } }
+
+/* ── SCROLL INDICATOR ──────────────────────────────────────── */
+.scroll-ind { position:absolute; bottom:36px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase; animation:scrollBounce 2.2s ease-in-out infinite; }
+.scroll-arrow { width:22px; height:38px; border:1.5px solid rgba(245,166,35,.3); border-radius:12px; display:flex; align-items:flex-start; justify-content:center; padding-top:5px; }
+.scroll-dot { width:4px; height:8px; border-radius:2px; background:var(--orange); animation:scrollDot 2.2s ease-in-out infinite; }
+@keyframes scrollDot    { 0%,100%{transform:translateY(0);opacity:1;} 80%{transform:translateY(14px);opacity:0;} }
+@keyframes scrollBounce { 0%,100%{transform:translateX(-50%) translateY(0);} 50%{transform:translateX(-50%) translateY(-6px);} }
+
+/* ── BUTTON HOVER (glass-green-effect) ─────────────────────── */
+.button-hover {
+  position: relative; overflow: hidden;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+}
+.button-hover::before {
+  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+  transition: left .5s; pointer-events:none;
+}
+.button-hover:hover::before { left:100%; }
+.button-hover:hover { transform: translateY(-2px) scale(1.04); }
+
+/* ── TAG HOVER (glass-green-effect) ────────────────────────── */
+.tag-hover {
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+}
+.tag-hover:hover {
+  background: linear-gradient(135deg, rgba(245,166,35,.18), rgba(255,184,77,.08));
+  border-color: rgba(245,166,35,.6) !important;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 22px rgba(245,166,35,.18);
+  color: var(--orange-l);
+}
+
+/* ── FLOATING STATS HOVER (glass-green-effect) ─────────────── */
+.floating-stats-hover {
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+}
+.floating-stats-hover:hover {
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  background: rgba(245,166,35,.07);
+  transform: translateY(-3px);
+  box-shadow: 0 20px 60px rgba(245,166,35,.1);
+}
+
+/* ── LOGO HOVER (glass-green-effect) ───────────────────────── */
+.logo-hover {
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+  display:inline-flex;
+}
+.logo-hover:hover { transform: scale(1.06) rotate(-2deg); filter: brightness(1.12); }
+
+/* ── ANIMATE GLOW (glass-green-effect) ─────────────────────── */
+.animate-glow {
+  animation: glowPulse 2.5s ease-in-out infinite alternate;
+}
+@keyframes glowPulse {
+  from { box-shadow: 0 6px 28px rgba(245,166,35,.3), 0 2px 8px rgba(245,166,35,.15); }
+  to   { box-shadow: 0 8px 50px rgba(245,166,35,.6), 0 4px 20px rgba(245,166,35,.35); }
+}
+
+/* ── HOVER FLOAT (glass-green-effect) ──────────────────────── */
+.hover-float {
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+}
+.hover-float:hover {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 14px 30px rgba(245,166,35,.18));
+}
+
+/* ── GLOW ORANGE INTENSE (glass-green-effect adapted) ──────── */
+.glow-orange-intense {
+  box-shadow: 0 0 28px rgba(245,166,35,.35), 0 0 56px rgba(245,166,35,.15), inset 0 1px 0 rgba(255,255,255,.1);
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+}
+.glow-orange-intense:hover {
+  box-shadow: 0 0 42px rgba(245,166,35,.6), 0 0 80px rgba(245,166,35,.28), inset 0 1px 0 rgba(255,255,255,.2);
+  transform: translateY(-2px) scale(1.05);
+}
+
+/* ── TEXT GLOW (glass-green-effect) ────────────────────────── */
+.text-glow-orange {
+  text-shadow: 0 0 20px rgba(245,166,35,.45), 0 0 40px rgba(245,166,35,.2);
+}
+
+/* ── ICON CARD (digital-architect) ─────────────────────────── */
+.icon-box {
+  width:52px; height:52px; border-radius:14px; margin-bottom:18px;
+  display:flex; align-items:center; justify-content:center;
+  background: rgba(245,166,35,.08); border: 1px solid rgba(245,166,35,.18);
+  transition: all .4s cubic-bezier(.4,0,.2,1);
+}
+.svc-card:hover .icon-box,
+.result-card:hover .icon-box { background: rgba(245,166,35,.16); transform: scale(1.08) rotate(-4deg); }
+
+/* ── VERTICAL CAROUSEL (genlabs) ───────────────────────────── */
+.v-carousel-wrap { overflow:hidden; }
+.v-carousel-track {
+  animation: vScroll 10s cubic-bezier(.4,0,.2,1) infinite;
+}
+@keyframes vScroll {
+  0%,22%   { transform: translateY(0); }
+  33%,55%  { transform: translateY(-33.33%); }
+  66%,88%  { transform: translateY(-66.66%); }
+  100%     { transform: translateY(0); }
+}
+
+/* ── STAR PARTICLE (animations-gemini2) ────────────────────── */
+#star-canvas {
+  position:absolute; inset:0; pointer-events:none; z-index:0;
+  opacity:.55;
+}
+
+/* ── RESPONSIVE ────────────────────────────────────────────── */
+@media (max-width:1024px) {
+  .grid-plans { grid-template-columns: repeat(2,1fr) !important; }
+  .grid-team   { grid-template-columns: repeat(2,1fr) !important; }
+  .grid-results{ grid-template-columns: repeat(2,1fr) !important; }
+  .plan-card.featured { transform: none; }
+}
+@media (max-width:768px) {
+  .nav-links,.nav-btns { display:none; }
+  .burger { display:flex; }
+  .section { padding:80px 0; }
+  .grid-2 { grid-template-columns: 1fr !important; gap:48px !important; }
+  .grid-3,.grid-6 { grid-template-columns: 1fr !important; }
+  .grid-plans,.grid-4 { grid-template-columns: 1fr !important; }
+  .grid-team  { grid-template-columns: 1fr 1fr !important; }
+  .grid-results{ grid-template-columns: 1fr 1fr !important; }
+  .hero-deco  { display:none !important; }
+}
+@media (max-width:480px) {
+  .grid-team   { grid-template-columns: 1fr !important; }
+  .grid-results{ grid-template-columns: 1fr !important; }
+}
+</style>
+</head>
+<body class="text-white selection:bg-orange-500/40 selection:text-white">
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <img src="logofundopreto.png" class="loader-logo" alt="Pit Stop Hub"/>
+  <div class="loader-bar"><div class="loader-progress" id="loader-progress"></div></div>
+  <span class="loader-text" id="loader-text">Inicializando Sistema</span>
+</div>
+
+<!-- NOISE -->
+<div class="noise-overlay"></div>
+
+<!-- CURSOR -->
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- AMBIENT LIGHTS -->
+<div class="ambient-light" style="width:600px;height:600px;top:-120px;left:-120px;background:radial-gradient(circle,rgba(245,166,35,.09) 0%,transparent 70%);animation:ambMove 18s infinite alternate cubic-bezier(.4,0,.2,1);"></div>
+<div class="ambient-light" style="width:500px;height:500px;top:40vh;right:-150px;background:radial-gradient(circle,rgba(245,166,35,.06) 0%,transparent 70%);animation:ambMove2 22s infinite alternate cubic-bezier(.4,0,.2,1);"></div>
+<div class="ambient-light" style="width:400px;height:400px;bottom:20vh;left:15%;background:radial-gradient(circle,rgba(100,100,255,.04) 0%,transparent 70%);animation:ambMove 14s infinite alternate cubic-bezier(.4,0,.2,1);animation-delay:-7s;"></div>
+
+<!-- NAV ═══════════════════════════════════════════════════════ -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#" style="cursor:none;" class="logo-hover"><img src="logofundopreto.png" alt="Pit Stop Hub" style="height:42px;"/></a>
+    <ul class="nav-links">
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#resolve">Soluções</a></li>
+      <li><a href="#como">Processo</a></li>
+      <li><a href="#planos">Planos</a></li>
+      <li><a href="#socios">Time</a></li>
+    </ul>
+    <div class="nav-btns">
+      <a href="https://wa.me/5521999999999" target="_blank" class="btn-ghost button-hover" style="padding:10px 18px;font-size:13px;">
+        <span class="iconify" data-icon="lucide:message-circle" data-width="16"></span> WhatsApp
+      </a>
+      <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover" style="padding:10px 20px;font-size:13px;">
+        Diagnóstico <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span>
+      </a>
+    </div>
+    <div class="burger" id="burger"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <div id="menu-close">✕</div>
+  <a href="#sobre">Sobre</a>
+  <a href="#resolve">Soluções</a>
+  <a href="#como">Processo</a>
+  <a href="#planos">Planos</a>
+  <a href="#socios">Time</a>
+  <a href="https://wa.me/5521999999999" target="_blank" class="btn-primary" style="margin-top:12px;">
+    <span class="iconify" data-icon="lucide:message-circle" data-width="18"></span> Falar no WhatsApp
+  </a>
+</div>
+
+<!-- HERO ═══════════════════════════════════════════════════════ -->
+<section id="hero">
+  <canvas id="star-canvas"></canvas>
+  <div class="grid-bg" style="position:absolute;inset:0;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);"></div>
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr auto;gap:60px;align-items:center;">
+      <div>
+        <div class="reveal" style="margin-bottom:28px;">
+          <span class="tag-pill"><span class="tag-pill-dot"></span>Pit Stop Hub — Ecossistema Completo</span>
+        </div>
+        <h1 class="font-heading reveal" style="font-size:clamp(46px,5.5vw,84px);font-weight:800;line-height:1.04;letter-spacing:-.03em;margin-bottom:22px;transition-delay:.1s;">
+          <span class="split-line"><span>Um único lugar para</span></span>
+          <span class="split-line" style="transition-delay:.08s;"><span class="grad-text">estruturar, automatizar,</span></span>
+          <span class="split-line" style="transition-delay:.16s;"><span>vender e escalar.</span></span>
+        </h1>
+        <p class="reveal" style="font-size:clamp(16px,1.8vw,19px);color:var(--muted);line-height:1.7;max-width:580px;margin-bottom:44px;transition-delay:.2s;">
+          Marketing, IA, vendas, automação, conteúdo, CRM e performance em uma única estrutura integrada.
+        </p>
+        <div class="reveal" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:64px;transition-delay:.28s;">
+          <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover animate-glow">
+            <span class="iconify" data-icon="lucide:rocket" data-width="16"></span> Agendar Diagnóstico
+          </a>
+          <a href="#planos" class="btn-ghost button-hover">Conhecer Planos</a>
+          <a href="https://wa.me/5521999999999" target="_blank" class="btn-outline button-hover">
+            <span class="iconify" data-icon="lucide:message-circle" data-width="16"></span> WhatsApp
+          </a>
+        </div>
+        <!-- Stats -->
+        <div class="reveal" style="display:flex;gap:44px;flex-wrap:wrap;padding-top:28px;border-top:1px solid rgba(255,255,255,.07);transition-delay:.34s;">
+          <div><div class="font-heading grad-text" style="font-size:36px;font-weight:800;" id="stat-eco">7+</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Empresas no ecossistema</div></div>
+          <div><div class="font-heading grad-text" style="font-size:36px;font-weight:800;" id="stat-areas">6</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Áreas integradas</div></div>
+          <div><div class="font-heading grad-text" style="font-size:36px;font-weight:800;">1</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Estrutura centralizada</div></div>
+          <div><div class="font-heading grad-text" style="font-size:36px;font-weight:800;">∞</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">Potencial de escala</div></div>
+        </div>
+      </div>
+
+      <!-- Hero floating card -->
+      <div class="hero-deco animate-float hover-float" style="width:320px;flex-shrink:0;">
+        <div class="glass-panel glow-border floating-stats-hover" style="border-radius:20px;padding:28px;">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:20px;font-family:'Montserrat',sans-serif;font-weight:600;">Operação Ativa</div>
+          <div style="display:flex;flex-direction:column;gap:0;">
+            <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--orange);flex-shrink:0;box-shadow:0 0 8px rgba(245,166,35,.5);"></div>
+              <span style="font-size:13px;font-weight:500;flex:1;">Marketing Digital</span>
+              <span style="font-size:11px;padding:2px 10px;border-radius:100px;background:rgba(79,209,139,.12);color:#4FD18B;font-weight:700;">Ativo</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);">
+              <div style="width:8px;height:8px;border-radius:50%;background:#4F8EF5;flex-shrink:0;box-shadow:0 0 8px rgba(79,142,245,.5);"></div>
+              <span style="font-size:13px;font-weight:500;flex:1;">CRM Automatizado</span>
+              <span style="font-size:11px;padding:2px 10px;border-radius:100px;background:rgba(79,209,139,.12);color:#4FD18B;font-weight:700;">Ativo</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);">
+              <div style="width:8px;height:8px;border-radius:50%;background:#4FD18B;flex-shrink:0;box-shadow:0 0 8px rgba(79,209,139,.5);"></div>
+              <span style="font-size:13px;font-weight:500;flex:1;">IA Comercial</span>
+              <span style="font-size:11px;padding:2px 10px;border-radius:100px;background:rgba(79,209,139,.12);color:#4FD18B;font-weight:700;">Ativo</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);">
+              <div style="width:8px;height:8px;border-radius:50%;background:#A855F7;flex-shrink:0;box-shadow:0 0 8px rgba(168,85,247,.5);"></div>
+              <span style="font-size:13px;font-weight:500;flex:1;">Dashboard Vendas</span>
+              <span style="font-size:11px;padding:2px 10px;border-radius:100px;background:rgba(79,209,139,.12);color:#4FD18B;font-weight:700;">Ativo</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:11px 0;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--orange);flex-shrink:0;box-shadow:0 0 8px rgba(245,166,35,.5);"></div>
+              <span style="font-size:13px;font-weight:500;flex:1;">WhatsApp Bot</span>
+              <span style="font-size:11px;padding:2px 10px;border-radius:100px;background:rgba(79,209,139,.12);color:#4FD18B;font-weight:700;">Ativo</span>
+            </div>
+          </div>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06);">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:8px;">Performance Mensal</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;">
+                <div style="width:87%;height:100%;background:linear-gradient(90deg,var(--orange),var(--orange-l));border-radius:3px;"></div>
+              </div>
+              <span style="font-size:13px;font-weight:700;color:var(--orange);">87%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-ind">
+    <div class="scroll-arrow"><div class="scroll-dot"></div></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- SOBRE ══════════════════════════════════════════════════════ -->
+<section id="sobre" class="section">
+  <div class="container">
+    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;">
+      <div>
+        <span class="tag-pill reveal"><span class="tag-pill-dot"></span>Sobre o Hub</span>
+        <h2 class="font-heading reveal" style="font-size:clamp(30px,4vw,50px);font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:20px 0 22px;transition-delay:.08s;">
+          Sua empresa não precisa contratar<br/><span class="grad-text">10 fornecedores diferentes.</span>
+        </h2>
+        <div class="glow-line reveal" style="margin-bottom:24px;transition-delay:.12s;"></div>
+        <p class="reveal" style="color:var(--muted);line-height:1.8;font-size:16px;margin-bottom:32px;transition-delay:.16s;">
+          O Pit Stop Hub nasceu para centralizar toda a operação estratégica e digital da sua empresa em um único ecossistema. Aqui sua empresa encontra tudo organizado dentro de uma única operação integrada.
+        </p>
+        <div class="reveal" style="display:flex;flex-wrap:wrap;gap:10px;transition-delay:.2s;">
+          <span class="glass-panel glow-border tag-hover" style="padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--orange-l);display:inline-flex;align-items:center;gap:6px;"><span class="iconify" data-icon="lucide:trending-up" data-width="13"></span> Marketing</span>
+          <span class="glass-panel glow-border tag-hover" style="padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--orange-l);display:inline-flex;align-items:center;gap:6px;"><span class="iconify" data-icon="lucide:bot" data-width="13"></span> IA</span>
+          <span class="glass-panel glow-border tag-hover" style="padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--orange-l);display:inline-flex;align-items:center;gap:6px;"><span class="iconify" data-icon="lucide:database" data-width="13"></span> CRM</span>
+          <span class="glass-panel glow-border tag-hover" style="padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--orange-l);display:inline-flex;align-items:center;gap:6px;"><span class="iconify" data-icon="lucide:zap" data-width="13"></span> Automação</span>
+          <span class="glass-panel glow-border tag-hover" style="padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--orange-l);display:inline-flex;align-items:center;gap:6px;"><span class="iconify" data-icon="lucide:video" data-width="13"></span> Conteúdo</span>
+          <span class="glass-panel glow-border tag-hover" style="padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--orange-l);display:inline-flex;align-items:center;gap:6px;"><span class="iconify" data-icon="lucide:palette" data-width="13"></span> Design</span>
+          <span class="glass-panel glow-border tag-hover" style="padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--orange-l);display:inline-flex;align-items:center;gap:6px;"><span class="iconify" data-icon="lucide:activity" data-width="13"></span> Performance</span>
+          <span class="glass-panel glow-border tag-hover" style="padding:8px 16px;border-radius:100px;font-size:13px;font-weight:600;color:var(--orange-l);display:inline-flex;align-items:center;gap:6px;"><span class="iconify" data-icon="lucide:shopping-bag" data-width="13"></span> Estrutura Comercial</span>
+        </div>
+      </div>
+      <div class="reveal-right" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+        <div class="glass-panel glow-card tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:trending-up" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:600;color:var(--muted);">Marketing</div></div>
+        <div class="glass-panel glow-card tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:bot" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:600;color:var(--muted);">IA</div></div>
+        <div class="glass-panel glow-card tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:database" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:600;color:var(--muted);">CRM</div></div>
+        <div class="glass-panel glow-card tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:zap" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:600;color:var(--muted);">Automação</div></div>
+        <div class="glass-panel glow-border tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;background:rgba(245,166,35,.07);"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:hexagon" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:700;color:var(--orange);">Hub</div></div>
+        <div class="glass-panel glow-card tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:video" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:600;color:var(--muted);">Conteúdo</div></div>
+        <div class="glass-panel glow-card tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:palette" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:600;color:var(--muted);">Design</div></div>
+        <div class="glass-panel glow-card tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:activity" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:600;color:var(--muted);">Performance</div></div>
+        <div class="glass-panel glow-card tag-hover" style="padding:22px 18px;border-radius:16px;text-align:center;"><div style="margin-bottom:10px;display:flex;justify-content:center;"><span class="iconify" data-icon="lucide:shopping-bag" data-width="26" style="color:var(--orange);"></span></div><div style="font-size:12px;font-weight:600;color:var(--muted);">Vendas</div></div>
+      </div>
+    </div>
+  </div>
+    <div style="text-align:center; margin-top:50px; position:relative; z-index:2;" class="reveal">
+      <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover animate-glow" style="display:inline-flex;cursor:none;">
+        <span class="iconify" data-icon="lucide:rocket" data-width="16"></span> Agendar Diagnóstico
+      </a>
+    </div>
+
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- O QUE RESOLVEMOS ════════════════════════════════════════════ -->
+<section id="resolve" class="section" style="background:var(--bg2);">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:64px;">
+      <span class="tag-pill reveal"><span class="tag-pill-dot"></span>Soluções</span>
+      <h2 class="font-heading reveal" style="font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:20px 0 0;transition-delay:.08s;">
+        Transformamos empresas desorganizadas<br/>em <span class="grad-text">operações estruturadas.</span>
+      </h2>
+      <div class="glow-line reveal" style="margin:20px auto 0;transition-delay:.14s;"></div>
+    </div>
+    <div class="grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;">
+      <div class="svc-card reveal" style="transition-delay:.1s;">
+        <div style="font-size:10px;letter-spacing:.15em;color:var(--orange);margin-bottom:16px;font-family:'Montserrat',sans-serif;font-weight:700;opacity:.6;">01</div>
+        <div class="svc-icon"><span class="iconify" data-icon="lucide:trending-up" data-stroke-width="1.5" data-width="22" style="color:var(--orange);"></span></div>
+        <h3 class="font-heading" style="font-size:19px;font-weight:700;margin-bottom:10px;">Marketing</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.7;">Estratégia, tráfego pago, crescimento e posicionamento de marca no mercado digital.</p>
+      </div>
+      <div class="svc-card reveal" style="transition-delay:.16s;">
+        <div style="font-size:10px;letter-spacing:.15em;color:var(--orange);margin-bottom:16px;font-family:'Montserrat',sans-serif;font-weight:700;opacity:.6;">02</div>
+        <div class="svc-icon"><span class="iconify" data-icon="lucide:bot" data-stroke-width="1.5" data-width="22" style="color:var(--orange);"></span></div>
+        <h3 class="font-heading" style="font-size:19px;font-weight:700;margin-bottom:10px;">Automação e IA</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.7;">CRM, WhatsApp automatizado, dashboards inteligentes e IA operacional integrada.</p>
+      </div>
+      <div class="svc-card reveal" style="transition-delay:.22s;">
+        <div style="font-size:10px;letter-spacing:.15em;color:var(--orange);margin-bottom:16px;font-family:'Montserrat',sans-serif;font-weight:700;opacity:.6;">03</div>
+        <div class="svc-icon"><span class="iconify" data-icon="lucide:briefcase" data-stroke-width="1.5" data-width="22" style="color:var(--orange);"></span></div>
+        <h3 class="font-heading" style="font-size:19px;font-weight:700;margin-bottom:10px;">Vendas</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.7;">Funis estruturados, relatórios, estrutura comercial completa e performance mensurável.</p>
+      </div>
+      <div class="svc-card reveal" style="transition-delay:.1s;">
+        <div style="font-size:10px;letter-spacing:.15em;color:var(--orange);margin-bottom:16px;font-family:'Montserrat',sans-serif;font-weight:700;opacity:.6;">04</div>
+        <div class="svc-icon"><span class="iconify" data-icon="lucide:video" data-stroke-width="1.5" data-width="22" style="color:var(--orange);"></span></div>
+        <h3 class="font-heading" style="font-size:19px;font-weight:700;margin-bottom:10px;">Conteúdo</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.7;">Reels, vídeos, roteiros criativos e construção de autoridade digital para sua marca.</p>
+      </div>
+      <div class="svc-card reveal" style="transition-delay:.16s;">
+        <div style="font-size:10px;letter-spacing:.15em;color:var(--orange);margin-bottom:16px;font-family:'Montserrat',sans-serif;font-weight:700;opacity:.6;">05</div>
+        <div class="svc-icon"><span class="iconify" data-icon="lucide:palette" data-stroke-width="1.5" data-width="22" style="color:var(--orange);"></span></div>
+        <h3 class="font-heading" style="font-size:19px;font-weight:700;margin-bottom:10px;">Design e Sites</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.7;">Identidade visual, landing pages de alta conversão e padronização visual completa.</p>
+      </div>
+      <div class="svc-card reveal" style="transition-delay:.22s;">
+        <div style="font-size:10px;letter-spacing:.15em;color:var(--orange);margin-bottom:16px;font-family:'Montserrat',sans-serif;font-weight:700;opacity:.6;">06</div>
+        <div class="svc-icon"><span class="iconify" data-icon="lucide:settings-2" data-stroke-width="1.5" data-width="22" style="color:var(--orange);"></span></div>
+        <h3 class="font-heading" style="font-size:19px;font-weight:700;margin-bottom:10px;">Gestão Operacional</h3>
+        <p style="color:var(--muted);font-size:14px;line-height:1.7;">Fluxos, processos otimizados e acompanhamento de entregas com métricas em tempo real.</p>
+      </div>
+    </div>
+  </div>
+    <div style="text-align:center; margin-top:50px; position:relative; z-index:2;" class="reveal">
+      <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover animate-glow" style="display:inline-flex;cursor:none;">
+        <span class="iconify" data-icon="lucide:rocket" data-width="16"></span> Agendar Diagnóstico
+      </a>
+    </div>
+
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- COMO FUNCIONA ═══════════════════════════════════════════════ -->
+<section id="como" class="section">
+  <div class="container">
+    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center;">
+      <div>
+        <span class="tag-pill reveal"><span class="tag-pill-dot"></span>Processo</span>
+        <h2 class="font-heading reveal" style="font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:20px 0 0;transition-delay:.08s;">
+          Entramos como um <span class="grad-text">departamento completo</span> dentro da sua empresa.
+        </h2>
+        <div class="glow-line reveal" style="margin:20px 0 40px;transition-delay:.12s;"></div>
+        <div class="step-item reveal" style="transition-delay:.14s;">
+          <div class="step-num">01</div>
+          <div><div class="step-title">Diagnóstico Estratégico</div><div class="step-desc">Mapeamos sua operação atual, gargalos e oportunidades de crescimento.</div></div>
+        </div>
+        <div class="step-item reveal" style="transition-delay:.2s;">
+          <div class="step-num">02</div>
+          <div><div class="step-title">Mapeamento dos Gargalos</div><div class="step-desc">Identificamos onde a empresa perde tempo, dinheiro e oportunidades.</div></div>
+        </div>
+        <div class="step-item reveal" style="transition-delay:.26s;">
+          <div class="step-num">03</div>
+          <div><div class="step-title">Estruturação Comercial e Digital</div><div class="step-desc">Criamos o plano estratégico com metas, KPIs e roadmap de execução.</div></div>
+        </div>
+        <div class="step-item reveal" style="transition-delay:.32s;">
+          <div class="step-num">04</div>
+          <div><div class="step-title">Implementação das Ferramentas</div><div class="step-desc">Ativamos CRM, automações, dashboards e todo o stack tecnológico.</div></div>
+        </div>
+        <div class="step-item reveal" style="transition-delay:.38s;">
+          <div class="step-num">05</div>
+          <div><div class="step-title">Acompanhamento e Crescimento</div><div class="step-desc">Monitoramento contínuo, otimizações mensais e evolução estratégica permanente.</div></div>
+        </div>
+      </div>
+      <div class="reveal-right">
+        <div class="glass-panel glow-border" style="padding:36px;border-radius:20px;">
+          <div style="font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:22px;font-family:'Montserrat',sans-serif;font-weight:600;">Crescimento da Operação</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;gap:14px;"><div style="font-size:13px;color:var(--muted);min-width:100px;">Marketing</div><div class="diag-bar-wrap"><div class="diag-bar" style="width:92%;"></div></div><div style="font-size:12px;font-weight:700;color:var(--orange);min-width:36px;text-align:right;">92%</div></div>
+            <div style="display:flex;align-items:center;gap:14px;"><div style="font-size:13px;color:var(--muted);min-width:100px;">Automação</div><div class="diag-bar-wrap"><div class="diag-bar" style="width:87%;animation-delay:.1s;"></div></div><div style="font-size:12px;font-weight:700;color:var(--orange);min-width:36px;text-align:right;">87%</div></div>
+            <div style="display:flex;align-items:center;gap:14px;"><div style="font-size:13px;color:var(--muted);min-width:100px;">Vendas</div><div class="diag-bar-wrap"><div class="diag-bar" style="width:78%;animation-delay:.2s;"></div></div><div style="font-size:12px;font-weight:700;color:var(--orange);min-width:36px;text-align:right;">78%</div></div>
+            <div style="display:flex;align-items:center;gap:14px;"><div style="font-size:13px;color:var(--muted);min-width:100px;">Conteúdo</div><div class="diag-bar-wrap"><div class="diag-bar" style="width:95%;animation-delay:.3s;"></div></div><div style="font-size:12px;font-weight:700;color:var(--orange);min-width:36px;text-align:right;">95%</div></div>
+            <div style="display:flex;align-items:center;gap:14px;"><div style="font-size:13px;color:var(--muted);min-width:100px;">Design</div><div class="diag-bar-wrap"><div class="diag-bar" style="width:83%;animation-delay:.4s;"></div></div><div style="font-size:12px;font-weight:700;color:var(--orange);min-width:36px;text-align:right;">83%</div></div>
+          </div>
+          <div style="margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,.06);display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div style="padding:16px;background:var(--bg3);border-radius:12px;text-align:center;">
+              <div class="font-heading grad-text" style="font-size:26px;font-weight:800;">+340%</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">ROI Médio</div>
+            </div>
+            <div style="padding:16px;background:var(--bg3);border-radius:12px;text-align:center;">
+              <div class="font-heading grad-text" style="font-size:26px;font-weight:800;">-60%</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">Custo Operacional</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:14px;background:var(--bg3);border-radius:12px;display:flex;align-items:center;gap:10px;">
+            <div style="width:9px;height:9px;border-radius:50%;background:#4FD18B;box-shadow:0 0 8px rgba(79,209,139,.5);animation:tagPulse 2s infinite;flex-shrink:0;"></div>
+            <span style="font-size:13px;font-weight:500;color:var(--muted);flex:1;">Sistema operando em tempo real</span>
+            <span style="font-size:11px;color:#4FD18B;font-weight:700;">Online</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <div style="text-align:center; margin-top:50px; position:relative; z-index:2;" class="reveal">
+      <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover animate-glow" style="display:inline-flex;cursor:none;">
+        <span class="iconify" data-icon="lucide:rocket" data-width="16"></span> Agendar Diagnóstico
+      </a>
+    </div>
+
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- PLANOS ══════════════════════════════════════════════════════ -->
+<section id="planos" class="section" style="background:var(--bg2);">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:64px;">
+      <span class="tag-pill reveal"><span class="tag-pill-dot"></span>Planos</span>
+      <h2 class="font-heading reveal" style="font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:20px 0 0;transition-delay:.08s;">
+        Escolha o plano ideal para o<br/><span class="grad-text">momento da sua empresa.</span>
+      </h2>
+      <div class="glow-line reveal" style="margin:20px auto 0;transition-delay:.14s;"></div>
+    </div>
+    <div class="grid-plans" style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start;">
+      <!-- PP -->
+      <div class="plan-card reveal" style="transition-delay:.1s;">
+        <div class="plan-inner">
+          <div class="plan-badge"><span class="iconify" data-icon="lucide:star" data-width="12"></span>Entry</div>
+          <div class="font-heading" style="font-size:21px;font-weight:800;margin-bottom:6px;">Plano PP</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:24px;line-height:1.55;">Pequenas empresas, profissionais liberais e negócios locais.</div>
+          <div style="margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.06);">
+            <div class="font-heading grad-text" style="font-size:38px;font-weight:800;line-height:1;">R$ 1.500</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">por mês</div>
+          </div>
+          <ul class="plan-features" style="margin-bottom:28px;">
+            <li>8 posts mensais</li><li>2 reels editados</li><li>Padronização visual básica</li><li>Gestão de redes sociais</li><li>WhatsApp Business estruturado</li><li>1 campanha de tráfego</li><li>Relatório mensal</li>
+          </ul>
+          <a href="https://wa.me/5521999999999" target="_blank" class="btn-ghost button-hover" style="width:100%;justify-content:center;">Começar Agora <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span></a>
+        </div>
+      </div>
+      <!-- P -->
+      <div class="plan-card reveal" style="transition-delay:.16s;">
+        <div class="plan-inner">
+          <div class="plan-badge"><span class="iconify" data-icon="lucide:zap" data-width="12"></span>Start</div>
+          <div class="font-heading" style="font-size:21px;font-weight:800;margin-bottom:6px;">Plano P</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:24px;line-height:1.55;">Empresas em estruturação iniciando crescimento acelerado.</div>
+          <div style="margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.06);">
+            <div class="font-heading grad-text" style="font-size:38px;font-weight:800;line-height:1;">R$ 4.900</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">por mês</div>
+          </div>
+          <ul class="plan-features" style="margin-bottom:28px;">
+            <li>Social media completo</li><li>4 reels editados</li><li>Gestão de tráfego pago</li><li>Landing page de conversão</li><li>Reunião estratégica mensal</li><li>Automação simples</li><li>Planejamento de conteúdo</li><li>Estrutura comercial básica</li>
+          </ul>
+          <a href="https://wa.me/5521999999999" target="_blank" class="btn-ghost button-hover" style="width:100%;justify-content:center;">Estruturar Empresa <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span></a>
+        </div>
+      </div>
+      <!-- M FEATURED -->
+      <div class="plan-card featured reveal" style="transition-delay:.22s;">
+        <div class="plan-inner">
+          <div class="plan-badge hot"><span class="iconify" data-icon="lucide:flame" data-width="12"></span>Mais Popular</div>
+          <div class="font-heading" style="font-size:21px;font-weight:800;margin-bottom:6px;">Plano M</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:24px;line-height:1.55;">Empresas em crescimento com operações comerciais estruturadas.</div>
+          <div style="margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid rgba(245,166,35,.15);">
+            <div class="font-heading grad-text" style="font-size:38px;font-weight:800;line-height:1;">R$ 9.900</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">por mês</div>
+          </div>
+          <ul class="plan-features" style="margin-bottom:28px;">
+            <li>Gestão completa de marketing</li><li>CRM estruturado</li><li>IA comercial integrada</li><li>Automação de vendas</li><li>Dashboard comercial</li><li>Meta Ads e Google Ads</li><li>12 reels mensais</li><li>Estratégia comercial completa</li><li>Relatórios inteligentes</li>
+          </ul>
+          <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover animate-glow" style="width:100%;justify-content:center;">Quero Escalar <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span></a>
+        </div>
+      </div>
+      <!-- G -->
+      <div class="plan-card reveal" style="transition-delay:.28s;">
+        <div class="plan-inner">
+          <div class="plan-badge"><span class="iconify" data-icon="lucide:crown" data-width="12"></span>Scale</div>
+          <div class="font-heading" style="font-size:21px;font-weight:800;margin-bottom:6px;">Plano G</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:24px;line-height:1.55;">Grupos empresariais, operações premium e expansão acelerada.</div>
+          <div style="margin-bottom:24px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.06);">
+            <div class="font-heading grad-text" style="font-size:26px;font-weight:800;line-height:1;">Sob consulta</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">plano personalizado</div>
+          </div>
+          <ul class="plan-features" style="margin-bottom:28px;">
+            <li>Squad dedicado completo</li><li>Automação avançada</li><li>IA personalizada</li><li>Gestão integrada total</li><li>Estrutura comercial premium</li><li>Dashboard completo</li><li>Operação multiempresas</li><li>Conteúdo premium</li><li>Planejamento estratégico</li><li>Gestão operacional avançada</li>
+          </ul>
+          <a href="https://wa.me/5521999999999" target="_blank" class="btn-outline button-hover" style="width:100%;justify-content:center;">Falar com Especialista <span class="iconify" data-icon="lucide:arrow-right" data-width="14"></span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+    <div style="text-align:center; margin-top:50px; position:relative; z-index:2;" class="reveal">
+      <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover animate-glow" style="display:inline-flex;cursor:none;">
+        <span class="iconify" data-icon="lucide:rocket" data-width="16"></span> Agendar Diagnóstico
+      </a>
+    </div>
+
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- TECNOLOGIA ══════════════════════════════════════════════════ -->
+<section id="tech" class="section">
+  <div class="container">
+    <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;">
+      <div>
+        <span class="tag-pill reveal"><span class="tag-pill-dot"></span>Tecnologia</span>
+        <h2 class="font-heading reveal" style="font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:20px 0 0;transition-delay:.08s;">
+          Tecnologia aplicada para<br/><span class="grad-text">vender mais e operar melhor.</span>
+        </h2>
+        <div class="glow-line reveal" style="margin:20px 0 24px;transition-delay:.12s;"></div>
+        <p class="reveal" style="color:var(--muted);font-size:16px;line-height:1.8;margin-bottom:32px;transition-delay:.16s;">
+          Implementamos as melhores ferramentas e conectamos tudo em um ecossistema coeso que trabalha enquanto você escala.
+        </p>
+        <div class="reveal" style="display:flex;flex-wrap:wrap;gap:10px;transition-delay:.2s;">
+          <div class="glass-panel" style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;"><span class="iconify" data-icon="lucide:bar-chart-2" data-width="16" style="color:var(--orange);"></span> CRM Inteligente</div>
+          <div class="glass-panel" style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;"><span class="iconify" data-icon="lucide:bot" data-width="16" style="color:var(--orange);"></span> IA Comercial</div>
+          <div class="glass-panel" style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;"><span class="iconify" data-icon="lucide:message-circle" data-width="16" style="color:var(--orange);"></span> WhatsApp Auto</div>
+          <div class="glass-panel" style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;"><span class="iconify" data-icon="lucide:layout-dashboard" data-width="16" style="color:var(--orange);"></span> Dashboards</div>
+          <div class="glass-panel" style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;"><span class="iconify" data-icon="lucide:zap" data-width="16" style="color:var(--orange);"></span> Fluxos Auto</div>
+          <div class="glass-panel" style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;"><span class="iconify" data-icon="lucide:link" data-width="16" style="color:var(--orange);"></span> APIs e Integrações</div>
+          <div class="glass-panel" style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;"><span class="iconify" data-icon="lucide:file-bar-chart" data-width="16" style="color:var(--orange);"></span> Relatórios IA</div>
+          <div class="glass-panel" style="display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;"><span class="iconify" data-icon="lucide:workflow" data-width="16" style="color:var(--orange);"></span> Automação Ops</div>
+        </div>
+      </div>
+      <div class="reveal-right">
+        <div class="glass-panel glow-border" style="padding:36px;border-radius:20px;">
+          <div style="font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:20px;font-family:'Montserrat',sans-serif;font-weight:600;">Stack Tecnológico</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+            <div class="tech-node"><span class="iconify" data-icon="lucide:bot" data-width="20" style="color:var(--orange);margin-bottom:7px;display:block;"></span><div style="font-size:13px;font-weight:600;margin-bottom:3px;">IA Comercial</div><div style="font-size:12px;color:var(--muted);">Qualificação automática</div></div>
+            <div class="tech-node"><span class="iconify" data-icon="lucide:bar-chart-2" data-width="20" style="color:var(--orange);margin-bottom:7px;display:block;"></span><div style="font-size:13px;font-weight:600;margin-bottom:3px;">CRM</div><div style="font-size:12px;color:var(--muted);">Pipeline de leads</div></div>
+            <div class="tech-node"><span class="iconify" data-icon="lucide:message-circle" data-width="20" style="color:var(--orange);margin-bottom:7px;display:block;"></span><div style="font-size:13px;font-weight:600;margin-bottom:3px;">WhatsApp</div><div style="font-size:12px;color:var(--muted);">Atendimento 24h</div></div>
+            <div class="tech-node"><span class="iconify" data-icon="lucide:layout-dashboard" data-width="20" style="color:var(--orange);margin-bottom:7px;display:block;"></span><div style="font-size:13px;font-weight:600;margin-bottom:3px;">Dashboard</div><div style="font-size:12px;color:var(--muted);">Métricas em tempo real</div></div>
+            <div class="tech-node"><span class="iconify" data-icon="lucide:zap" data-width="20" style="color:var(--orange);margin-bottom:7px;display:block;"></span><div style="font-size:13px;font-weight:600;margin-bottom:3px;">Automação</div><div style="font-size:12px;color:var(--muted);">Fluxos automáticos</div></div>
+            <div class="tech-node"><span class="iconify" data-icon="lucide:link" data-width="20" style="color:var(--orange);margin-bottom:7px;display:block;"></span><div style="font-size:13px;font-weight:600;margin-bottom:3px;">Integrações</div><div style="font-size:12px;color:var(--muted);">APIs conectadas</div></div>
+          </div>
+          <div style="padding:12px 16px;background:var(--bg3);border-radius:12px;display:flex;align-items:center;gap:10px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#4FD18B;box-shadow:0 0 8px rgba(79,209,139,.5);animation:tagPulse 2s infinite;flex-shrink:0;"></div>
+            <span style="font-size:13px;font-weight:500;color:var(--muted);flex:1;">Sistema operando em tempo real</span>
+            <span style="font-size:11px;color:#4FD18B;font-weight:700;">Online</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- RESULTADOS ══════════════════════════════════════════════════ -->
+<section id="resultados" class="section" style="background:var(--bg2);">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:64px;">
+      <span class="tag-pill reveal"><span class="tag-pill-dot"></span>Resultados</span>
+      <h2 class="font-heading reveal" style="font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:20px 0 0;transition-delay:.08s;">
+        Estrutura para crescer com <span class="grad-text">previsibilidade.</span>
+      </h2>
+    </div>
+    <div class="grid-results" style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+      <div class="result-card reveal" style="transition-delay:.08s;"><div class="icon-box" style="margin:0 auto 14px;"><span class="iconify" data-icon="lucide:piggy-bank" data-width="22" style="color:var(--orange);"></span></div><div class="font-heading" style="font-size:16px;font-weight:700;margin-bottom:7px;">Redução de Custo</div><div style="font-size:13px;color:var(--muted);line-height:1.65;">Centralizamos fornecedores e eliminamos desperdícios, reduzindo custos em até 60%.</div></div>
+      <div class="result-card reveal" style="transition-delay:.13s;"><div class="icon-box" style="margin:0 auto 14px;"><span class="iconify" data-icon="lucide:layout" data-width="22" style="color:var(--orange);"></span></div><div class="font-heading" style="font-size:16px;font-weight:700;margin-bottom:7px;">Organização Comercial</div><div style="font-size:13px;color:var(--muted);line-height:1.65;">Estrutura comercial clara com funis, metas e KPIs que garantem previsibilidade.</div></div>
+      <div class="result-card reveal" style="transition-delay:.18s;"><div class="icon-box" style="margin:0 auto 14px;"><span class="iconify" data-icon="lucide:zap" data-width="22" style="color:var(--orange);"></span></div><div class="font-heading" style="font-size:16px;font-weight:700;margin-bottom:7px;">Velocidade de Execução</div><div style="font-size:13px;color:var(--muted);line-height:1.65;">Automações e IA aumentam a capacidade operacional sem aumentar o time.</div></div>
+      <div class="result-card reveal" style="transition-delay:.23s;"><div class="icon-box" style="margin:0 auto 14px;"><span class="iconify" data-icon="lucide:trending-up" data-width="22" style="color:var(--orange);"></span></div><div class="font-heading" style="font-size:16px;font-weight:700;margin-bottom:7px;">Mais Vendas</div><div style="font-size:13px;color:var(--muted);line-height:1.65;">CRM, funis e follow-up automático convertem mais leads em clientes pagantes.</div></div>
+      <div class="result-card reveal" style="transition-delay:.08s;"><div class="icon-box" style="margin:0 auto 14px;"><span class="iconify" data-icon="lucide:target" data-width="22" style="color:var(--orange);"></span></div><div class="font-heading" style="font-size:16px;font-weight:700;margin-bottom:7px;">Performance</div><div style="font-size:13px;color:var(--muted);line-height:1.65;">Dashboards em tempo real para decisões baseadas em dados, não intuição.</div></div>
+      <div class="result-card reveal" style="transition-delay:.13s;"><div class="icon-box" style="margin:0 auto 14px;"><span class="iconify" data-icon="lucide:git-merge" data-width="22" style="color:var(--orange);"></span></div><div class="font-heading" style="font-size:16px;font-weight:700;margin-bottom:7px;">Centralização</div><div style="font-size:13px;color:var(--muted);line-height:1.65;">Um único ponto de contato para toda a operação estratégica e digital.</div></div>
+      <div class="result-card reveal" style="transition-delay:.18s;"><div class="icon-box" style="margin:0 auto 14px;"><span class="iconify" data-icon="lucide:rocket" data-width="22" style="color:var(--orange);"></span></div><div class="font-heading" style="font-size:16px;font-weight:700;margin-bottom:7px;">Escala</div><div style="font-size:13px;color:var(--muted);line-height:1.65;">Estrutura preparada para crescer sem quebrar — processos que acompanham o volume.</div></div>
+      <div class="result-card reveal" style="transition-delay:.23s;"><div class="icon-box" style="margin:0 auto 14px;"><span class="iconify" data-icon="lucide:globe" data-width="22" style="color:var(--orange);"></span></div><div class="font-heading" style="font-size:16px;font-weight:700;margin-bottom:7px;">Ecossistema</div><div style="font-size:13px;color:var(--muted);line-height:1.65;">Marketing, vendas, operação e IA trabalhando juntos em uma única plataforma.</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- ECOSSISTEMA ═════════════════════════════════════════════════ -->
+<section id="ecosystem" class="section-sm">
+  <div class="container" style="text-align:center;margin-bottom:48px;">
+    <span class="tag-pill reveal"><span class="tag-pill-dot"></span>Ecossistema</span>
+    <h2 class="font-heading reveal" style="font-size:clamp(26px,4vw,44px);font-weight:800;letter-spacing:-.02em;margin:20px 0 0;transition-delay:.08s;">
+      Empresas conectadas ao <span class="grad-text">HUB</span>
+    </h2>
+  </div>
+  <div class="marquee-container">
+    <div class="marquee-content" style="gap:20px;align-items:center;">
+      <div class="eco-item"><span class="iconify" data-icon="lucide:utensils" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Spafuetini</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:clipboard-list" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Priserp</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:home" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Canna Imóveis Angra</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:building-2" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Canna Imóveis SP</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:landmark" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Home &amp; Invest</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:zap" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Catalisa</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:heart-pulse" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Instituto Saúde Auditiva Acre</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:utensils" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Spafuetini</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:clipboard-list" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Priserp</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:home" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Canna Imóveis Angra</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:building-2" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Canna Imóveis SP</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:landmark" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Home &amp; Invest</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:zap" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Catalisa</div>
+      <div class="eco-item"><span class="iconify" data-icon="lucide:heart-pulse" data-width="15" style="color:var(--orange);margin-right:8px;vertical-align:middle;"></span>Instituto Saúde Auditiva Acre</div>
+    </div>
+  </div>
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- SÓCIOS ══════════════════════════════════════════════════════ -->
+<section id="socios" class="section" style="background:var(--bg2);">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:64px;">
+      <span class="tag-pill reveal"><span class="tag-pill-dot"></span>Time</span>
+      <h2 class="font-heading reveal" style="font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-.02em;margin:20px 0 0;transition-delay:.08s;">
+        As mentes por trás do <span class="grad-text">Hub</span>
+      </h2>
+    </div>
+    <div class="grid-team" style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px;">
+      <div class="team-card reveal" style="transition-delay:.1s;">
+        <div class="team-avatar">D</div>
+        <div class="font-heading" style="font-size:20px;font-weight:700;margin-bottom:5px;">Davi Garcia</div>
+        <div style="font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px;">Estratégia &amp; Novos Negócios</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7;">Estratégia, crescimento, estruturação de operações e desenvolvimento de novos negócios.</div>
+      </div>
+      <div class="team-card reveal" style="transition-delay:.16s;">
+        <div class="team-avatar">M</div>
+        <div class="font-heading" style="font-size:20px;font-weight:700;margin-bottom:5px;">Marcos</div>
+        <div style="font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px;">Expansão &amp; Comercial</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7;">Expansão de mercado, relacionamento estratégico e crescimento comercial acelerado.</div>
+      </div>
+      <div class="team-card reveal" style="transition-delay:.22s;">
+        <div class="team-avatar">P</div>
+        <div class="font-heading" style="font-size:20px;font-weight:700;margin-bottom:5px;">Pedro</div>
+        <div style="font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px;">Gestão Operacional</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7;">Gestão operacional completa, acompanhamento de entregas e organização financeira.</div>
+      </div>
+      <div class="team-card reveal" style="transition-delay:.28s;">
+        <div class="team-avatar">C</div>
+        <div class="font-heading" style="font-size:20px;font-weight:700;margin-bottom:5px;">Cauã</div>
+        <div style="font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:14px;">IA &amp; Tecnologia</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7;">IA aplicada, automação avançada, CRM e infraestrutura tecnológica operacional.</div>
+      </div>
+    </div>
+  </div>
+    <div style="text-align:center; margin-top:50px; position:relative; z-index:2;" class="reveal">
+      <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover animate-glow" style="display:inline-flex;cursor:none;">
+        <span class="iconify" data-icon="lucide:rocket" data-width="16"></span> Agendar Diagnóstico
+      </a>
+    </div>
+
+</section>
+
+<div class="sec-divider"></div>
+
+<!-- CTA FINAL ═══════════════════════════════════════════════════ -->
+<section id="cta-final" class="section" style="position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 50% 50%, rgba(245,166,35,.06) 0%, transparent 70%);pointer-events:none;"></div>
+  <div class="grid-bg" style="position:absolute;inset:0;opacity:.6;"></div>
+  <div class="container" style="text-align:center;position:relative;z-index:1;">
+    <span class="tag-pill reveal" style="margin-bottom:24px;display:inline-flex;"><span class="tag-pill-dot"></span>Próximo Passo</span>
+    <h2 class="font-heading reveal" style="font-size:clamp(34px,5vw,64px);font-weight:800;line-height:1.07;letter-spacing:-.03em;margin:20px 0 18px;transition-delay:.08s;">
+      Sua empresa precisa de<br/><span class="grad-text">estrutura para crescer.</span>
+    </h2>
+    <p class="reveal" style="font-size:18px;color:var(--muted);max-width:520px;margin:0 auto 44px;line-height:1.7;transition-delay:.14s;">
+      O Pit Stop Hub centraliza marketing, vendas, IA, automação e operação em uma única estrutura inteligente.
+    </p>
+    <div class="reveal" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;transition-delay:.2s;">
+      <a href="javascript:void(0)" onclick="openDiagPopup()" class="btn-primary button-hover animate-glow">
+        <span class="iconify" data-icon="lucide:rocket" data-width="17"></span> Agendar Diagnóstico Gratuito
+      </a>
+      <a href="https://wa.me/5521999999999" target="_blank" class="btn-ghost button-hover">
+        <span class="iconify" data-icon="lucide:message-circle" data-width="17"></span> Falar com Especialista
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER ══════════════════════════════════════════════════════ -->
+<footer style="background:var(--bg2);border-top:1px solid rgba(255,255,255,.06);padding:60px 0 36px;">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;margin-bottom:44px;">
+      <div>
+        <img src="logofundopreto.png" alt="Pit Stop Hub" style="height:44px;margin-bottom:16px;"/>
+        <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:22px;max-width:260px;">Estrutura. Tecnologia. Crescimento.<br/>O ecossistema completo para escalar sua empresa.</p>
+        <div style="display:flex;gap:10px;">
+          <a href="https://wa.me/5521999999999" target="_blank" class="glass-panel" style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:15px;transition:all .3s;" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--muted)'"><span class="iconify" data-icon="lucide:message-circle" data-width="16"></span></a>
+          <a href="https://instagram.com" target="_blank" class="glass-panel" style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:15px;transition:all .3s;" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--muted)'"><span class="iconify" data-icon="lucide:instagram" data-width="16"></span></a>
+          <a href="https://linkedin.com" target="_blank" class="glass-panel" style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:15px;transition:all .3s;" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--muted)'"><span class="iconify" data-icon="lucide:linkedin" data-width="16"></span></a>
+          <a href="mailto:contato@pitstophub.com.br" class="glass-panel" style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:15px;transition:all .3s;" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--muted)'"><span class="iconify" data-icon="lucide:mail" data-width="16"></span></a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;font-family:'Montserrat',sans-serif;">Soluções</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:11px;">
+          <li><a href="#resolve" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Marketing Digital</a></li>
+          <li><a href="#resolve" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Automação e IA</a></li>
+          <li><a href="#resolve" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Gestão de Vendas</a></li>
+          <li><a href="#resolve" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Conteúdo</a></li>
+          <li><a href="#resolve" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Design e Sites</a></li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;font-family:'Montserrat',sans-serif;">Empresa</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:11px;">
+          <li><a href="#sobre" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Sobre o Hub</a></li>
+          <li><a href="#como" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Como Funciona</a></li>
+          <li><a href="#socios" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Nosso Time</a></li>
+          <li><a href="#ecosystem" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Ecossistema</a></li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;font-family:'Montserrat',sans-serif;">Planos</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:11px;">
+          <li><a href="#planos" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Entry — R$ 1.500</a></li>
+          <li><a href="#planos" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Start — R$ 4.900</a></li>
+          <li><a href="#planos" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Growth — R$ 9.900</a></li>
+          <li><a href="#planos" style="color:var(--muted);text-decoration:none;font-size:14px;transition:color .25s;" onmouseover="this.style.color='var(--orange-l)'" onmouseout="this.style.color='var(--muted)'">Scale — Consulta</a></li>
+        </ul>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:28px;border-top:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--dim);">
+      <span>© 2025 Pit Stop Hub — Todos os direitos reservados.</span>
+      <span>Estrutura. Tecnologia. Crescimento.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════════════════════════ -->
+<script>
+/* ── CUSTOM SVG ICON ENGINE ────────────────────────────────── */
+const _SVG = {
+  /* ─ Navigation & actions ─ */
+  'lucide:rocket':
+    `<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+     <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+     <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+     <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>`,
+  'lucide:arrow-right':
+    `<line x1="5" y1="12" x2="19" y2="12"/>
+     <polyline points="12 5 19 12 12 19"/>`,
+  'lucide:message-circle':
+    `<path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/>`,
+  /* ─ Services ─ */
+  'lucide:trending-up':
+    `<polyline points="22 7 13.5 15.5 8.5 10.5 1 17"/>
+     <polyline points="16 7 22 7 22 13"/>`,
+  'lucide:bot':
+    `<rect x="3" y="11" width="18" height="10" rx="2"/>
+     <circle cx="12" cy="5" r="2"/>
+     <path d="M12 7v4"/>
+     <path d="M8 16h.01"/><path d="M16 16h.01"/>`,
+  'lucide:database':
+    `<ellipse cx="12" cy="5" rx="9" ry="3"/>
+     <path d="M3 5v14a9 3 0 0 0 18 0V5"/>
+     <path d="M3 12a9 3 0 0 0 18 0"/>`,
+  'lucide:zap':
+    `<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`,
+  'lucide:hexagon':
+    `<polygon points="17.66 8 12 2 6.34 8 6 16 12 22 18 16 17.66 8"/>`,
+  'lucide:video':
+    `<polygon points="23 7 16 12 23 17 23 7"/>
+     <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>`,
+  'lucide:palette':
+    `<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6 17.46 2 12 2z"/>
+     <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+     <circle cx="12.5" cy="4.5" r=".5" fill="currentColor"/>
+     <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>
+     <circle cx="17.5" cy="12" r=".5" fill="currentColor"/>`,
+  'lucide:activity':
+    `<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>`,
+  'lucide:shopping-bag':
+    `<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+     <line x1="3" y1="6" x2="21" y2="6"/>
+     <path d="M16 10a4 4 0 0 1-8 0"/>`,
+  'lucide:briefcase':
+    `<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>`,
+  'lucide:settings-2':
+    `<path d="M20 7h-9"/>
+     <path d="M14 17H5"/>
+     <circle cx="17" cy="17" r="3"/>
+     <circle cx="7" cy="7" r="3"/>`,
+  /* ─ Plans ─ */
+  'lucide:star':
+    `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`,
+  'lucide:flame':
+    `<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>`,
+  'lucide:crown':
+    `<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>`,
+  /* ─ Tech ─ */
+  'lucide:bar-chart-2':
+    `<line x1="18" y1="20" x2="18" y2="10"/>
+     <line x1="12" y1="20" x2="12" y2="4"/>
+     <line x1="6" y1="20" x2="6" y2="14"/>`,
+  'lucide:layout-dashboard':
+    `<rect x="3" y="3" width="7" height="9"/>
+     <rect x="14" y="3" width="7" height="5"/>
+     <rect x="14" y="12" width="7" height="9"/>
+     <rect x="3" y="16" width="7" height="5"/>`,
+  'lucide:link':
+    `<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`,
+  'lucide:file-bar-chart':
+    `<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+     <polyline points="14 2 14 8 20 8"/>
+     <line x1="16" y1="13" x2="16" y2="17"/>
+     <line x1="12" y1="11" x2="12" y2="17"/>
+     <line x1="8" y1="15" x2="8" y2="17"/>`,
+  'lucide:workflow':
+    `<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/>
+     <path d="M5 8v8"/><path d="M7 6h10"/><path d="M19 8v3a4 4 0 0 1-4 4H5"/>`,
+  /* ─ Results ─ */
+  'lucide:piggy-bank':
+    `<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
+     <path d="M2 9v1a2 2 0 0 0 2 2h1"/>
+     <path d="M16 11h.01"/>`,
+  'lucide:layout':
+    `<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+     <line x1="3" y1="9" x2="21" y2="9"/>
+     <line x1="9" y1="21" x2="9" y2="9"/>`,
+  'lucide:target':
+    `<circle cx="12" cy="12" r="10"/>
+     <circle cx="12" cy="12" r="6"/>
+     <circle cx="12" cy="12" r="2"/>`,
+  'lucide:git-merge':
+    `<circle cx="18" cy="18" r="3"/>
+     <circle cx="6" cy="6" r="3"/>
+     <path d="M6 21V9a9 9 0 0 0 9 9"/>`,
+  'lucide:globe':
+    `<circle cx="12" cy="12" r="10"/>
+     <line x1="2" y1="12" x2="22" y2="12"/>
+     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>`,
+  /* ─ Social ─ */
+  'lucide:instagram':
+    `<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>`,
+  'lucide:linkedin':
+    `<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+     <rect x="2" y="9" width="4" height="12"/>
+     <circle cx="4" cy="4" r="2"/>`,
+  'lucide:mail':
+    `<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+     <polyline points="22,6 12,13 2,6"/>`,
+  /* ─ Ecosystem ─ */
+  'lucide:utensils':
+    `<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+     <line x1="7" y1="11" x2="7" y2="22"/>
+     <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>`,
+  'lucide:clipboard-list':
+    `<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+     <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+     <line x1="16" y1="11" x2="8" y2="11"/>
+     <line x1="12" y1="15" x2="8" y2="15"/>`,
+  'lucide:home':
+    `<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+     <polyline points="9 22 9 12 15 12 15 22"/>`,
+  'lucide:building-2':
+    `<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+     <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+     <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+     <path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>`,
+  'lucide:landmark':
+    `<line x1="3" y1="22" x2="21" y2="22"/>
+     <line x1="6" y1="18" x2="6" y2="11"/>
+     <line x1="10" y1="18" x2="10" y2="11"/>
+     <line x1="14" y1="18" x2="14" y2="11"/>
+     <line x1="18" y1="18" x2="18" y2="11"/>
+     <polygon points="12 2 20 7 4 7"/>`,
+  'lucide:heart-pulse':
+    `<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+     <path d="M3.22 12H9.5l1.5-1.5 1 3 1.5-1.5h4.03"/>`,
+};
+
+(function injectIcons() {
+  document.querySelectorAll('span.iconify[data-icon]').forEach(el => {
+    const name  = el.getAttribute('data-icon');
+    const paths = _SVG[name];
+    if (!paths) return;
+    const w  = el.getAttribute('data-width')        || '24';
+    const sw = el.getAttribute('data-stroke-width') || '2';
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', w);
+    svg.setAttribute('fill','none');
+    svg.setAttribute('stroke','currentColor');
+    svg.setAttribute('stroke-width', sw);
+    svg.setAttribute('stroke-linecap','round');
+    svg.setAttribute('stroke-linejoin','round');
+    svg.style.cssText       = el.style.cssText || '';
+    svg.style.display       = svg.style.display || 'inline-block';
+    svg.style.flexShrink    = '0';
+    svg.style.verticalAlign = 'middle';
+    svg.innerHTML = paths;
+    el.parentNode.replaceChild(svg, el);
+  });
+})();
+
+/* ── PRELOADER ─────────────────────────────────────────────── */
+const prog = document.getElementById('loader-progress');
+const loaderText = document.getElementById('loader-text');
+const labels = ['Inicializando Sistema','Carregando Módulos','Conectando IA','Ativando Operação'];
+let pct = 0;
+const interval = setInterval(() => {
+  pct += Math.random() * 18 + 6;
+  if (pct > 100) pct = 100;
+  prog.style.width = pct + '%';
+  loaderText.textContent = labels[Math.min(3, Math.floor(pct / 26))];
+  if (pct >= 100) {
+    clearInterval(interval);
+    setTimeout(() => document.getElementById('preloader').classList.add('loaded'), 300);
+    setTimeout(() => {
+      document.querySelectorAll('.split-line span').forEach(s => {
+        s.style.transform = 'translateY(0)'; s.style.opacity = '1';
+      });
+    }, 800);
+  }
+}, 80);
+
+/* ── SNAKE CURSOR ──────────────────────────────────────────── */
+const ring = document.getElementById('cursor-ring');
+const dot  = document.getElementById('cursor-dot');
+const SEGS = 16;
+const segEls = [], segX = new Array(SEGS), segY = new Array(SEGS);
+let tx = window.innerWidth/2, ty = window.innerHeight/2;
+let cx = tx, cy = ty;
+let sizeBoost = 0;
+
+const makeSegment = (i) => {
+  const el = document.createElement('div');
+  const base = Math.max(3, 10 - i * 0.5);
+  const opacity = Math.max(0.1, 0.85 - i * 0.05);
+  el.style.cssText = `position:fixed;top:0;left:0;z-index:9997;pointer-events:none;width:${base}px;height:${base}px;border-radius:50%;transform:translate(-50%,-50%);background:rgba(245,166,35,${Math.min(.95,.6+.02*(SEGS-i))});box-shadow:0 0 10px rgba(245,166,35,.2);opacity:${opacity};will-change:left,top;`;
+  document.body.appendChild(el);
+  return el;
+};
+for (let i = 0; i < SEGS; i++) { segEls[i] = makeSegment(i); segX[i] = tx; segY[i] = ty; }
+
+const updateSizes = () => { for (let i = 0; i < SEGS; i++) { const base = Math.max(3, 10 - i * .5) + sizeBoost; segEls[i].style.width = base + 'px'; segEls[i].style.height = base + 'px'; } };
+
+const animCursor = () => {
+  cx += (tx - cx) * .2; cy += (ty - cy) * .2;
+  ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
+  dot.style.left  = tx + 'px'; dot.style.top  = ty + 'px';
+  segX[0] += (tx - segX[0]) * .28; segY[0] += (ty - segY[0]) * .28;
+  for (let i = 1; i < SEGS; i++) { segX[i] += (segX[i-1] - segX[i]) * .28; segY[i] += (segY[i-1] - segY[i]) * .28; }
+  for (let i = 0; i < SEGS; i++) { segEls[i].style.left = segX[i]+'px'; segEls[i].style.top = segY[i]+'px'; }
+  requestAnimationFrame(animCursor);
+};
+animCursor();
+
+document.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; });
+
+const enlarge = () => { ring.style.width='44px'; ring.style.height='44px'; ring.style.borderColor='rgba(245,166,35,1)'; ring.style.boxShadow='0 0 0 3px rgba(245,166,35,.1),0 0 50px rgba(245,166,35,.3)'; sizeBoost=2; updateSizes(); };
+const resetCursor = () => { ring.style.width='28px'; ring.style.height='28px'; ring.style.borderColor='rgba(245,166,35,.8)'; ring.style.boxShadow='0 0 0 2px rgba(200,120,0,.1),0 0 28px rgba(245,166,35,.2)'; sizeBoost=0; updateSizes(); };
+
+document.querySelectorAll('a,button,[role="button"],.glass-panel,.glow-card,.svc-card,.plan-card,.team-card,.result-card').forEach(el => { el.addEventListener('mouseenter', enlarge); el.addEventListener('mouseleave', resetCursor); });
+window.addEventListener('mousedown', () => { ring.style.transform = 'translate(-50%,-50%) scale(.85)'; });
+window.addEventListener('mouseup', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; });
+
+/* ── NAV SCROLL ────────────────────────────────────────────── */
+window.addEventListener('scroll', () => { document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60); });
+
+/* ── MOBILE MENU ───────────────────────────────────────────── */
+document.getElementById('burger').addEventListener('click', () => document.getElementById('mobile-menu').classList.add('open'));
+document.getElementById('menu-close').addEventListener('click', () => document.getElementById('mobile-menu').classList.remove('open'));
+document.getElementById('mobile-menu').querySelectorAll('a').forEach(a => a.addEventListener('click', () => document.getElementById('mobile-menu').classList.remove('open')));
+
+/* ── SCROLL REVEAL ─────────────────────────────────────────── */
+const revEls = document.querySelectorAll('.reveal,.reveal-left,.reveal-right');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+revEls.forEach(el => obs.observe(el));
+
+/* ── 3D TILT ───────────────────────────────────────────────── */
+document.querySelectorAll('.svc-card,.plan-inner,.result-card,.team-card,.glass-panel.glow-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const rx = ((e.clientY - r.top)  / r.height - .5) * 14;
+    const ry = ((e.clientX - r.left) / r.width  - .5) * -14;
+    card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    card.style.transition = 'transform .1s ease';
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; card.style.transition = 'transform .5s ease'; });
+});
+
+/* ── ACTIVE NAV LINK ───────────────────────────────────────── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) navLinks.forEach(l => { l.style.color = l.getAttribute('href') === '#' + e.target.id ? 'var(--orange)' : ''; });
+  });
+}, { threshold: .5 }).observe || sections.forEach(s => { });
+
+/* ── STAR PARTICLES CANVAS (animations-gemini2) ─────────────── */
+(function() {
+  const canvas = document.getElementById('star-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+  const NUM = 120;
+
+  const resize = () => {
+    const hero = document.getElementById('hero');
+    W = canvas.width  = hero.offsetWidth;
+    H = canvas.height = hero.offsetHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const rand = (min, max) => Math.random() * (max - min) + min;
+
+  for (let i = 0; i < NUM; i++) {
+    stars.push({
+      x: rand(0, 1), y: rand(0, 1),
+      r: rand(0.4, 1.8),
+      a: rand(0, 1),
+      da: rand(0.002, 0.006) * (Math.random() > .5 ? 1 : -1),
+      sp: rand(0.00005, 0.00015)
+    });
+  }
+
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach(s => {
+      s.y -= s.sp;
+      if (s.y < 0) { s.y = 1; s.x = rand(0, 1); }
+      s.a += s.da;
+      if (s.a > 1 || s.a < 0) s.da *= -1;
+
+      const px = s.x * W, py = s.y * H;
+      ctx.beginPath();
+      ctx.arc(px, py, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245,166,35,${Math.max(0, Math.min(1, s.a)) * .7})`;
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = 'rgba(245,166,35,.4)';
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  };
+  draw();
+})();
+
+/* ── LIQUID BLOBS HOVER PARALLAX (glass-effect2) ───────────── */
+document.addEventListener('mousemove', e => {
+  const ambients = document.querySelectorAll('.ambient-light');
+  const mx = (e.clientX / window.innerWidth  - .5) * 30;
+  const my = (e.clientY / window.innerHeight - .5) * 20;
+  ambients.forEach((el, i) => {
+    const factor = (i + 1) * .4;
+    el.style.transform = `translate(${mx * factor}px, ${my * factor}px)`;
+  });
+});
+</script>
+
+<!-- DIAGNOSTIC MODAL -->
+<style>
+/* ── DIAGNOSTIC MODAL ────────────────────────────────────────── */
+#diag-modal {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none; opacity: 0;
+  transition: opacity 0.4s ease;
+}
+#diag-modal.active {
+  pointer-events: auto; opacity: 1;
+}
+.diag-overlay {
+  position: absolute; inset: 0;
+  background: rgba(5, 10, 16, 0.85);
+  backdrop-filter: blur(8px);
+}
+.diag-content {
+  position: relative; z-index: 10001;
+  width: 90%; max-width: 600px; max-height: 90vh;
+  background: var(--bg2);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 20px; padding: 40px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4), 0 0 40px rgba(245,166,35,0.06);
+  transform: translateY(40px) scale(0.95);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+  cursor: auto;
+}
+#diag-modal * { cursor: auto !important; } /* override custom cursor for form */
+.diag-content::-webkit-scrollbar { width: 6px; }
+.diag-content::-webkit-scrollbar-track { background: var(--bg2); border-radius: 10px; }
+.diag-content::-webkit-scrollbar-thumb { background: rgba(245,166,35,0.3); border-radius: 10px; }
+#diag-modal.active .diag-content {
+  transform: translateY(0) scale(1);
+}
+.diag-close {
+  position: absolute; top: 20px; right: 20px;
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--glass-bg); border: 1px solid var(--glass-bd);
+  color: var(--text); display: flex; align-items: center; justify-content: center;
+  cursor: pointer !important; transition: all 0.3s;
+}
+.diag-close:hover {
+  background: rgba(245,166,35,0.1); border-color: var(--orange); color: var(--orange);
+}
+.diag-form-group {
+  margin-bottom: 24px; text-align: left;
+}
+.diag-form-group label {
+  display: block; font-size: 14px; font-weight: 600; color: var(--muted);
+  margin-bottom: 10px; font-family: 'Montserrat', sans-serif;
+}
+.diag-input {
+  width: 100%; padding: 14px 18px; border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text); font-size: 15px; font-family: 'Open Sans', sans-serif;
+  transition: all 0.3s;
+}
+.diag-input:focus {
+  outline: none; border-color: var(--orange); background: rgba(245,166,35,0.03);
+  box-shadow: 0 0 0 4px rgba(245,166,35,0.1);
+}
+.diag-select {
+  appearance: none; cursor: pointer !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238888A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 18px center;
+}
+.diag-select option {
+  background: var(--bg2); color: var(--text);
+}
+.diag-step { display: none; }
+.diag-step.active { display: block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.diag-btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 32px; }
+</style>
+
+<div id="diag-modal">
+  <div class="diag-overlay" onclick="closeDiagPopup()"></div>
+  <div class="diag-content">
+    <div class="diag-close" onclick="closeDiagPopup()">✕</div>
+    
+    <div style="text-align:center; margin-bottom: 32px;">
+      <span class="tag-pill"><span class="tag-pill-dot"></span>Diagnóstico</span>
+      <h3 class="font-heading" style="font-size: 26px; font-weight: 800; margin-top: 16px;">
+        Descubra como <span class="grad-text">escalar</span> sua operação.
+      </h3>
+    </div>
+
+    <form id="diag-form" onsubmit="submitDiagForm(event)">
+      <!-- STEP 1 -->
+      <div class="diag-step active" id="diag-step-1">
+        <div class="diag-form-group">
+          <label>Nome Completo</label>
+          <input type="text" class="diag-input" id="diag_nome" required placeholder="Seu nome" />
+        </div>
+        <div class="diag-form-group">
+          <label>Telefone / WhatsApp</label>
+          <input type="tel" class="diag-input" id="diag_telefone" required placeholder="(00) 00000-0000" />
+        </div>
+        <div class="diag-form-group">
+          <label>Nome da Empresa</label>
+          <input type="text" class="diag-input" id="diag_empresa" required placeholder="Sua empresa" />
+        </div>
+        <div class="diag-form-group">
+          <label>Cargo</label>
+          <input type="text" class="diag-input" id="diag_cargo" required placeholder="Ex: CEO, Diretor, Gerente" />
+        </div>
+        <div class="diag-btn-row">
+          <button type="button" class="btn-primary" style="cursor:pointer!important;" onclick="nextDiagStep(2)">Próximo <span class="iconify" data-icon="lucide:arrow-right" data-width="16"></span></button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="diag-step" id="diag-step-2">
+        <div class="diag-form-group">
+          <label>1. Qual é o faturamento mensal atual da sua empresa?</label>
+          <select class="diag-input diag-select" id="diag_faturamento" required>
+            <option value="" disabled selected>Selecione uma opção...</option>
+            <option value="Até R$ 10k">Até R$ 10.000</option>
+            <option value="R$ 10k a R$ 50k">R$ 10.000 a R$ 50.000</option>
+            <option value="R$ 50k a R$ 150k">R$ 50.000 a R$ 150.000</option>
+            <option value="Acima de R$ 150k">Acima de R$ 150.000</option>
+          </select>
+        </div>
+        <div class="diag-form-group">
+          <label>2. Quanto gasta hoje com marketing, ferramentas e fornecedores digitais?</label>
+          <select class="diag-input diag-select" id="diag_gastos" required>
+            <option value="" disabled selected>Selecione uma opção...</option>
+            <option value="Menos de R$ 1k">Menos de R$ 1.000 / mês</option>
+            <option value="R$ 1k a R$ 5k">R$ 1.000 a R$ 5.000 / mês</option>
+            <option value="R$ 5k a R$ 15k">R$ 5.000 a R$ 15.000 / mês</option>
+            <option value="Mais de R$ 15k">Mais de R$ 15.000 / mês</option>
+          </select>
+        </div>
+        <div class="diag-btn-row" style="justify-content: space-between;">
+          <button type="button" class="btn-ghost" style="cursor:pointer!important;" onclick="nextDiagStep(1)">Voltar</button>
+          <button type="button" class="btn-primary" style="cursor:pointer!important;" onclick="nextDiagStep(3)">Próximo <span class="iconify" data-icon="lucide:arrow-right" data-width="16"></span></button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="diag-step" id="diag-step-3">
+        <div class="diag-form-group">
+          <label>3. Qual é o seu maior gargalo hoje?</label>
+          <select class="diag-input diag-select" id="diag_gargalo" required>
+            <option value="" disabled selected>Selecione uma opção...</option>
+            <option value="Falta de clientes">Falta de clientes (Marketing)</option>
+            <option value="Falta de processo">Falta de processo (Vendas/CRM)</option>
+            <option value="Falta de tempo">Falta de tempo para crescer (Automação)</option>
+          </select>
+        </div>
+        <div class="diag-form-group">
+          <label>4. Hoje você tem um processo de vendas definido?</label>
+          <select class="diag-input diag-select" id="diag_vendas" required>
+            <option value="" disabled selected>Selecione uma opção...</option>
+            <option value="Dependo 100% de indicação/sorte">Dependo 100% de indicação e sorte</option>
+            <option value="Tenho um processo falho">Tenho um processo, mas é falho/manual</option>
+            <option value="Tenho processo bem definido">Tenho um processo bem definido</option>
+          </select>
+        </div>
+        <div class="diag-form-group">
+          <label>5. Se resolver o problema em 90 dias, tem condições de investir agora?</label>
+          <select class="diag-input diag-select" id="diag_investimento" required>
+            <option value="" disabled selected>Selecione uma opção...</option>
+            <option value="Sim, orçamento e urgência">Sim, tenho orçamento e urgência</option>
+            <option value="Sim, mas preciso entender o valor">Sim, mas preciso entender o valor primeiro</option>
+            <option value="Não tenho caixa">Não, no momento não tenho caixa</option>
+          </select>
+        </div>
+        <div class="diag-btn-row" style="justify-content: space-between;">
+          <button type="button" class="btn-ghost" style="cursor:pointer!important;" onclick="nextDiagStep(2)">Voltar</button>
+          <button type="submit" class="btn-primary" style="cursor:pointer!important;background: linear-gradient(135deg, #4FD18B, #22C55E);">
+            Concluir e Enviar <span class="iconify" data-icon="lucide:check-circle" data-width="16"></span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openDiagPopup() {
+  document.getElementById('diag-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeDiagPopup() {
+  document.getElementById('diag-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+function nextDiagStep(step) {
+  // basic validation
+  const currentStep = document.querySelector('.diag-step.active');
+  const inputs = currentStep.querySelectorAll('input, select');
+  for (let input of inputs) {
+    if (!input.checkValidity()) {
+      input.reportValidity();
+      return;
+    }
+  }
+  document.querySelectorAll('.diag-step').forEach(el => el.classList.remove('active'));
+  document.getElementById('diag-step-' + step).classList.add('active');
+}
+function submitDiagForm(e) {
+  e.preventDefault();
+  
+  let msg = `*Novo Diagnóstico Recebido*%0A%0A`;
+  msg += `*Nome:* ${document.getElementById('diag_nome').value}%0A`;
+  msg += `*Empresa:* ${document.getElementById('diag_empresa').value}%0A`;
+  msg += `*Cargo:* ${document.getElementById('diag_cargo').value}%0A`;
+  msg += `*Telefone:* ${document.getElementById('diag_telefone').value}%0A%0A`;
+  msg += `*Faturamento:* ${document.getElementById('diag_faturamento').value}%0A`;
+  msg += `*Gastos Mensais:* ${document.getElementById('diag_gastos').value}%0A`;
+  msg += `*Gargalo:* ${document.getElementById('diag_gargalo').value}%0A`;
+  msg += `*Processo de Vendas:* ${document.getElementById('diag_vendas').value}%0A`;
+  msg += `*Investimento:* ${document.getElementById('diag_investimento').value}`;
+
+  window.open('https://wa.me/5521999999999?text=' + msg, '_blank');
+  closeDiagPopup();
+}
+</script>
+
+</body>
+</html>
